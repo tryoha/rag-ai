@@ -1,0 +1,86 @@
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: rag_redis
+    restart: always
+
+  ollama:
+    image: ollama/ollama
+    container_name: rag_ollama
+    restart: always
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+
+  rag_api:
+    build: .
+    container_name: rag_api
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+      - ollama
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/app
+      REDIS_URL: redis://redis:6379
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL}
+      TOP_K: 3
+    ports:
+      - "8000:8000"
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: rag_n8n
+    restart: always
+    depends_on:
+      - postgres
+    ports:
+      - "86:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Moscow
+
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: ${DB_POSTGRESDB_HOST}
+      DB_POSTGRESDB_PORT: ${DB_POSTGRESDB_PORT}
+      DB_POSTGRESDB_DATABASE: app
+      DB_POSTGRESDB_USER: ${DB_POSTGRESDB_USER}
+      DB_POSTGRESDB_PASSWORD: ${DB_POSTGRESDB_PASSWORD}
+
+      N8N_HOST: ${N8N_HOST}
+      N8N_EDITOR_BASE_URL: ${N8N_EDITOR_BASE_URL}
+      WEBHOOK_URL: ${WEBHOOK_URL}
+      N8N_PROXY_HOPS: 1
+
+      # важно: внутренний сервис остаётся HTTP
+      N8N_PROTOCOL: http
+      N8N_PORT: 5678
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  postgres_data:
+  ollama_data:
+  n8n_data:

@@ -1,0 +1,107 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Python tooling ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Build / packaging ---
+build/
+dist/
+.eggs/
+*.egg-info/
+pip-wheel-metadata/
+
+# --- IDE / editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Logs ---
+*.log
+logs/
+*.out
+*.err
+
+# --- Runtime / temp ---
+tmp/
+temp/
+.tmp/
+.cache/
+
+# --- SQLite / local db files ---
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Postgres / backups ---
+backups/
+*.dump
+*.sql
+
+# --- n8n ---
+n8n_data/
+.n8n/
+
+# --- Ollama ---
+ollama_data/
+
+# --- Local uploads / artifacts ---
+uploads/
+artifacts/
+
+# --- Node (если появится фронт или tooling) ---
+node_modules/
+
+# --- Terraform / infra (на будущее) ---
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# --- Testing / local fixtures ---
+test-output/
+playwright-report/
+
+# --- Generated docs / reports ---
+reports/
+
+# --- Misc ---
+*.pid
+*.seed
